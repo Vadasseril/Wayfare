@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f8b8d">
+  <link rel="icon" href="data:,">
+  <title>Wayfare — Door-to-class commute</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="logo" href="#today" aria-label="Wayfare home">Wayfare</a>
+      <p class="pitch">Helps universities get students to class safely and on time.</p>
+      <div class="top-actions">
+        <span class="tag">Simulated data</span>
+        <label class="sr-only" for="role-select">Preview role</label>
+        <select id="role-select" class="role-select">
+          <option value="student">Student</option>
+          <option value="driver">Driver</option>
+          <option value="university">University</option>
+        </select>
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="Switch to dark mode">◐</button>
+      </div>
+    </header>
+
+    <div id="onboarding" class="card onboarding" hidden>
+      <div>
+        <p class="eyebrow">A quick setup</p>
+        <h1>How do you usually get to class?</h1>
+        <p class="sub">You can change this any time. This prototype uses sample data only.</p>
+      </div>
+      <div class="button-row">
+        <button class="btn" type="button" data-preference="ride">I ride</button>
+        <button class="btn alt" type="button" data-preference="drive">I drive</button>
+      </div>
+    </div>
+
+    <main>
+      <section id="student-view" class="role-view" aria-labelledby="student-heading">
+        <h1 id="student-heading" class="sr-only">Student commute</h1>
+        <nav id="student-tabs" class="tabbar" aria-label="Student views"></nav>
+        <section id="today" class="screen" aria-labelledby="today-title">
+          <h2 id="today-title">Today</h2>
+          <div id="today-summary" class="card hero" aria-live="polite"></div>
+          <div id="class-changes" class="stack"></div>
+          <div class="card">
+            <div class="row wrap">
+              <div>
+                <h3>Plan your trip</h3>
+                <p class="sub">Leave-by updates when you change your mode or route.</p>
+              </div>
+              <label class="compact-field">I usually
+                <select id="preference-select" aria-label="Usual travel preference">
+                  <option value="ride">Ride</option>
+                  <option value="drive">Drive</option>
+                </select>
+              </label>
+            </div>
+            <div class="field-grid">
+              <label>Travel mode
+                <select id="trip-mode">
+                  <option value="shuttle">University shuttle</option>
+                  <option value="metro">Metro</option>
+                  <option value="bus">Public bus</option>
+                  <option value="walk">Walk</option>
+                  <option value="drive">Drive</option>
+                </select>
+              </label>
+              <label id="departure-field">Specific departure
+                <select id="departure-select"></select>
+              </label>
+            </div>
+            <div id="trip-calculation" class="trip-calculation" aria-live="polite"></div>
+          </div>
+          <h3>Next departures</h3>
+          <div id="home-list" class="stack"></div>
+        </section>
+
+        <section id="live" class="screen" aria-labelledby="live-title" hidden>
+          <h2 id="live-title">Live arrivals</h2>
+          <p class="sub">Vehicle positions are illustrative only. Public transport times are timetabled, not live.</p>
+          <div id="live-filters" class="chips" aria-label="Filter routes"></div>
+          <div id="live-map" class="map-card"></div>
+          <div id="live-list" class="stack"></div>
+        </section>
+
+        <section id="wait" class="screen" aria-labelledby="wait-title" hidden>
+          <h2 id="wait-title">Notify your driver</h2>
+          <div class="card">
+            <p class="sub">A simulated pickup request lets the driver know someone is waiting. It expires after 10 minutes or when marked boarded.</p>
+            <label for="stop-select">Shuttle stop</label>
+            <select id="stop-select"></select>
+            <div class="button-row">
+              <button id="wait-button" class="btn" type="button">I’m waiting</button>
+              <button id="boarded-button" class="btn alt" type="button" hidden>Mark me boarded</button>
+            </div>
+            <div id="wait-status" class="status-region" aria-live="polite"></div>
+          </div>
+          <div id="no-show-reminder" class="card notice" hidden></div>
+          <div class="card demo-control">
+            <p class="eyebrow">Demo control</p>
+            <p class="sub">Use this to preview the gentle reminder after repeated missed pickups.</p>
+            <button id="no-show-button" class="text-button" type="button">Record a simulated missed pickup</button>
+          </div>
+        </section>
+
+        <section id="drive" class="screen" aria-labelledby="drive-title" hidden>
+          <h2 id="drive-title">Drive &amp; park</h2>
+          <div id="drive-summary" class="card hero"></div>
+          <h3>Campus car parks</h3>
+          <div id="parking-list" class="stack"></div>
+          <div class="card">
+            <h3>Park and ride</h3>
+            <p class="sub">Sample option: leave your car at East Lot and use the scheduled campus shuttle.</p>
+            <p><b>Suggested for Block B:</b> East Lot → Shuttle 2 · 18 min door-to-class.</p>
+          </div>
+        </section>
+
+        <section id="walk" class="screen" aria-labelledby="walk-title" hidden>
+          <h2 id="walk-title">Walk to class</h2>
+          <div class="card notice">
+            <div class="row"><b>Sample weather</b><b>38°C · sunny</b></div>
+            <p class="sub">Heat warning: a covered route is suggested. Forecast and conditions are simulated.</p>
+            <p class="sub">Bring water and take a break if you need one.</p>
+          </div>
+          <div id="walking-routes" class="stack"></div>
+          <div id="route-note" class="card" aria-live="polite"></div>
+        </section>
+
+        <section id="safety" class="screen" aria-labelledby="safety-title" hidden>
+          <h2 id="safety-title">Safety &amp; support</h2>
+          <div class="card">
+            <h3>Share my trip</h3>
+            <p class="sub">Sharing is simulated and does not send your location.</p>
+            <button id="share-trip" class="btn alt" type="button">Start simulated trip sharing</button>
+            <div id="share-status" class="sub status-region" aria-live="polite"></div>
+          </div>
+          <div class="card">
+            <h3>Need help?</h3>
+            <p class="sub">This demo button does not contact emergency services.</p>
+            <button id="help-button" class="btn danger" type="button">Show simulated help options</button>
+            <div id="help-status" class="status-region" aria-live="polite"></div>
+          </div>
+          <form id="issue-form" class="card">
+            <h3>Report an issue</h3>
+            <p class="sub">Your report is stored in this page session and shown in the simulated University view.</p>
+            <label for="issue-type">Issue type</label>
+            <select id="issue-type" required>
+              <option value="Stop or route hazard">Stop or route hazard</option>
+              <option value="Missed pickup">Missed pickup</option>
+              <option value="Accessibility concern">Accessibility concern</option>
+              <option value="Other">Other</option>
+            </select>
+            <label for="issue-details">Details (optional)</label>
+            <textarea id="issue-details" rows="3" maxlength="240" placeholder="Describe the issue without personal details"></textarea>
+            <button class="btn" type="submit">Submit simulated report</button>
+            <div id="issue-status" class="status-region" aria-live="polite"></div>
+          </form>
+        </section>
+
+        <section id="safe-drive" class="screen" aria-labelledby="safe-drive-title" hidden>
+          <h2 id="safe-drive-title">Safe Drive</h2>
+          <div class="card">
+            <div class="row wrap">
+              <div>
+                <h3>Opt in to Safe Drive</h3>
+                <p class="sub">Optional demo features. No driving data is sent anywhere.</p>
+              </div>
+              <label class="switch-label" for="safe-drive-opt-in">Enabled
+                <input id="safe-drive-opt-in" type="checkbox">
+              </label>
+            </div>
+            <div id="safe-drive-content" hidden>
+              <div class="switch-row">
+                <label for="drive-mode">Drive mode</label>
+                <input id="drive-mode" type="checkbox">
+              </div>
+              <div class="switch-row">
+                <label for="parked-mode">I’m parked</label>
+                <input id="parked-mode" type="checkbox">
+              </div>
+              <div id="trip-summary" class="status-region"></div>
+              <div class="card inset">
+                <h3>Road safety quiz</h3>
+                <p class="warning-text">Placeholder question — not verified against official RTA material. Wayfare is not affiliated with RTA.</p>
+                <p>Before interacting with your phone while travelling, what should you do?</p>
+                <div class="stack">
+                  <button class="quiz-answer" type="button" data-answer="correct">Stop somewhere safe and park first</button>
+                  <button class="quiz-answer" type="button" data-answer="incorrect">Continue while keeping one hand on the wheel</button>
+                </div>
+                <div id="quiz-feedback" class="status-region" aria-live="polite"></div>
+              </div>
+              <div class="card inset">
+                <h3>Safe-trip streak</h3>
+                <p class="sub">Sample streak: <b>4 days</b>. This individual value is private to this demo.</p>
+                <button id="not-driving" class="text-button" type="button">I wasn’t driving</button>
+                <div id="not-driving-status" class="status-region" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="alerts" class="screen" aria-labelledby="alerts-title" hidden>
+          <h2 id="alerts-title">Alerts for your day</h2>
+          <div class="card">
+            <div class="switch-row"><label for="delay-alerts">Changes to my route</label><input id="delay-alerts" type="checkbox" checked></div>
+            <div class="switch-row"><label for="class-alerts">Changes to my classes</label><input id="class-alerts" type="checkbox" checked></div>
+            <div class="switch-row"><label for="weather-alerts">Weather on my walk</label><input id="weather-alerts" type="checkbox" checked></div>
+          </div>
+          <div id="alert-list" class="stack"></div>
+        </section>
+      </section>
+
+      <section id="driver-view" class="role-view" hidden aria-labelledby="driver-title">
+        <h2 id="driver-title">Driver dashboard</h2>
+        <div class="card notice">
+          <p class="sub">Simulated stop requests only. Large counts; no passenger names or typing required.</p>
+          <p class="eyebrow">Current shuttle</p>
+          <h3>University Shuttle 2</h3>
+        </div>
+        <div id="driver-stops" class="stack"></div>
+      </section>
+
+      <section id="university-view" class="role-view" hidden aria-labelledby="university-title">
+        <h2 id="university-title">University dashboard</h2>
+        <p class="sub">Aggregated sample information only. No individual driving data is displayed.</p>
+        <div class="metric-grid">
+          <article class="card metric"><span class="sub">On-time arrivals</span><strong>91%</strong><span class="sub">sample pilot measure</span></article>
+          <article class="card metric"><span class="sub">Avg. wait</span><strong>6 min</strong><span class="sub">sample pilot measure</span></article>
+          <article class="card metric"><span class="sub">Missed pickups</span><strong id="missed-pickups">2</strong><span class="sub">sample today</span></article>
+          <article class="card metric"><span class="sub">Report response</span><strong>12 min</strong><span class="sub">sample pilot measure</span></article>
+          <article class="card metric"><span class="sub">Hazards fixed</span><strong>8 / 10</strong><span class="sub">sample pilot measure</span></article>
+          <article class="card metric"><span class="sub">Safe-trip share</span><strong>68%</strong><span class="sub">anonymised sample aggregate</span></article>
+        </div>
+        <div class="card">
+          <h3>Demand by stop</h3>
+          <div id="demand-by-stop" class="stack"></div>
+          <h3>Demand by hour</h3>
+          <div class="bar-chart" aria-label="Sample passenger demand by hour">
+            <div><span>7 AM</span><i style="--bar:48%"></i><b>18</b></div>
+            <div><span>8 AM</span><i style="--bar:92%"></i><b>34</b></div>
+            <div><span>9 AM</span><i style="--bar:66%"></i><b>24</b></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Late trips &amp; parking demand</h3>
+          <p class="sub">Bus 14 · +8 min · 7:31 AM (sample delay)</p>
+          <div id="university-parking" class="stack"></div>
+        </div>
+        <div class="card">
+          <h3>Safety reports</h3>
+          <div id="university-reports" class="stack"></div>
+        </div>
+        <form id="announcement-form" class="card">
+          <h3>Broadcast an announcement</h3>
+          <p class="sub">Published messages appear in student Alerts. Demo only; no message is sent outside this page.</p>
+          <label for="announcement-input">Announcement</label>
+          <textarea id="announcement-input" rows="3" maxlength="180" required placeholder="For example: Shuttle 2 is boarding at Gate 2"></textarea>
+          <button class="btn" type="submit">Publish simulated announcement</button>
+          <div id="announcement-status" class="status-region" aria-live="polite"></div>
+        </form>
+      </section>
+    </main>
+    <footer><span>Wayfare prototype · Not a live transport or emergency service</span></footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wayfare – Prototype v2</title>
+<style>
+:root{--bg:#F3F6FA;--card:#fff;--text:#1B2333;--muted:#5F6D85;--brand:#0F8B8D;--ink:#fff;--warn:#C8553D;--ok:#2E8B57;--amber:#E8A33D;--line:#D5DCE6;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1724;--card:#192234;--text:#EEF2F7;--muted:#9AA7BD;--brand:#2BB3B5;--ink:#08222a;--line:#2A3650;--warn:#E8795F;--ok:#5CC48A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1724;--card:#192234;--text:#EEF2F7;--muted:#9AA7BD;--brand:#2BB3B5;--ink:#08222a;--line:#2A3650;--warn:#E8795F;--ok:#5CC48A;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:430px;margin:0 auto;padding:14px 14px 96px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.logo{font-weight:800;font-size:20px;color:var(--brand)}
+.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:3px 9px}
+.screen{display:none}.screen.on{display:block}
+h2{font-size:18px;margin:4px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px}
+.hero{background:var(--brand);color:var(--ink);border:0}
+.hero small{opacity:.85}.hero b{font-size:22px;display:block;margin:2px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.eta{font-weight:800;font-size:18px;white-space:nowrap}
+.sub{font-size:12.5px;color:var(--muted)}
+.ok{color:var(--ok)}.bad{color:var(--warn)}
+.btn{width:100%;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;background:var(--brand);color:var(--ink);cursor:pointer}
+.btn.alt{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:99px;padding:6px 13px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--brand);color:var(--ink);border-color:var(--brand)}
+svg.map{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;margin:6px 0 12px}
+.route{cursor:pointer;border-width:2px}.route.on{border-color:var(--brand)}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;margin-right:5px}
+.p-ok{background:rgba(46,139,87,.16);color:var(--ok)}.p-bad{background:rgba(200,85,61,.16);color:var(--warn)}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.sw:last-child{border:0}
+.sw input{width:42px;height:24px;accent-color:var(--brand)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav div{display:flex;width:100%;max-width:430px}
+nav button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-size:11.5px;padding:6px 2px;cursor:pointer}
+nav button .i{display:block;font-size:20px}
+nav button.on{color:var(--brand);font-weight:700}
+.ok-box{background:rgba(46,139,87,.14);border:1px solid var(--ok);border-radius:12px;padding:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><span class="logo">Wayfare</span><span class="tag">Prototype v2 · simulated data</span></header>
+
+<section id="home" class="screen on">
+ <div class="card hero"><small>Good morning · 7:38 AM</small><b>Leave by 7:50</b><small>to reach your 9:00 class. Door-to-class: about 58 min, including an 8 min walk.</small></div>
+ <h2>Next departures</h2>
+ <div id="homeList"></div>
+ <button class="btn" data-go="live">See live map</button>
+</section>
+
+<section id="live" class="screen">
+ <h2>Live tracker</h2>
+ <div class="chips" id="chips"></div>
+ <svg class="map" viewBox="0 0 340 190" role="img" aria-label="Route map with a moving vehicle">
+  <path id="rt" d="M20 160 L100 150 L160 90 L240 80 L320 30" fill="none" stroke="var(--brand)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="var(--card)" stroke="var(--brand)" stroke-width="3"><circle cx="20" cy="160" r="6"/><circle cx="100" cy="150" r="6"/><circle cx="160" cy="90" r="6"/><circle cx="240" cy="80" r="6"/><circle cx="320" cy="30" r="6"/></g>
+  <g font-size="10" fill="var(--muted)"><text x="6" y="178">Metro</text><text x="70" y="172">Home stop</text><text x="130" y="76">Main road</text><text x="205" y="102">Gate 2</text><text x="276" y="16">Campus</text></g>
+  <circle r="8" fill="var(--amber)" stroke="var(--card)" stroke-width="2"><animateMotion dur="14s" repeatCount="indefinite"><mpath href="#rt"/></animateMotion></circle>
+ </svg>
+ <div id="liveList"></div>
+</section>
+
+<section id="wait" class="screen">
+ <h2>I’m waiting here</h2>
+ <div class="card"><div class="sub">Let the driver know someone is waiting, so the vehicle doesn’t pass you by.</div>
+ <label class="sub" for="stop" style="display:block;margin-top:10px">Your stop</label>
+ <select id="stop"><option>Home stop</option><option>Main road</option><option>Metro</option><option>Campus Gate 2</option></select>
+ <button class="btn" id="notify">Notify driver</button>
+ <div id="sent"></div></div>
+</section>
+
+<section id="walk" class="screen">
+ <h2>Walk to class</h2>
+ <div class="card"><div class="row"><span>Sample weather</span><b>38°C · sunny</b></div><div class="sub">Heat warning: a covered route is suggested.</div></div>
+ <div class="card route on" data-r="0"><div class="row"><b>Covered walkway</b><span class="eta">8 min</span></div><span class="pill p-ok">Sheltered</span><span class="sub">Gate 2 → Block B, mostly indoors</span></div>
+ <div class="card route" data-r="1"><div class="row"><b>Direct route</b><span class="eta">5 min</span></div><span class="pill p-bad">Open sun</span><span class="sub">Gate 2 → Block B across the car park</span></div>
+ <div class="card" id="routeNote"></div>
+</section>
+
+<section id="alerts" class="screen">
+ <h2>Alerts</h2>
+ <div class="card"><div class="sw"><span>Delay alerts</span><input type="checkbox" checked></div><div class="sw"><span>Leave-now reminder</span><input type="checkbox" checked></div><div class="sw"><span>Weather warnings for my walk</span><input type="checkbox" checked></div></div>
+ <h2>Recent</h2>
+ <div class="card"><b class="bad">Bus 14 delayed +8 min</b><div class="sub">7:31 AM · Your usual bus</div></div>
+ <div class="card"><b>Heat warning</b><div class="sub">7:20 AM · Take the covered walkway at Gate 2</div></div>
+</section>
+</div>
+
+<nav><div id="tabs"></div></nav>
+
+<script>
+var V=[{n:"University Shuttle 2",t:"Shuttle",e:3,s:"On time"},{n:"Metro to campus line",t:"Metro",e:6,s:"On time"},{n:"Bus 14",t:"Bus",e:14,s:"Delayed +8 min"},{n:"University Shuttle 5",t:"Shuttle",e:18,s:"On time"}];
+var T=[["home","🏠","Home"],["live","🗺️","Live"],["wait","✋","Wait"],["walk","🚶","Walk"],["alerts","🔔","Alerts"]];
+function $(i){return document.getElementById(i)}
+function row(v){var bad=v.s.indexOf("Delayed")===0;return '<div class="card"><div class="row"><div><b>'+v.n+'</b><div class="sub">'+v.t+' · <span class="'+(bad?"bad":"ok")+'">'+v.s+'</span></div></div><span class="eta">'+v.e+' min</span></div></div>'}
+function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.id===id)});window.scrollTo(0,0)}
+$("tabs").innerHTML=T.map(function(t){return '<button data-id="'+t[0]+'"><span class="i">'+t[1]+'</span>'+t[2]+'</button>'}).join("");
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){show(b.dataset.id)}});
+document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){show(b.dataset.go)}});
+$("homeList").innerHTML=V.slice(0,3).map(row).join("");
+var F="All";
+function drawLive(){$("chips").innerHTML=["All","Shuttle","Bus","Metro"].map(function(c){return '<button class="chip'+(c===F?" on":"")+'" data-c="'+c+'">'+c+'</button>'}).join("");
+ $("liveList").innerHTML=V.filter(function(v){return F==="All"||v.t===F}).map(row).join("");
+ document.querySelectorAll("#chips .chip").forEach(function(b){b.onclick=function(){F=b.dataset.c;drawLive()}})}
+drawLive();
+var on=false;
+$("notify").onclick=function(){on=!on;$("notify").textContent=on?"Cancel request":"Notify driver";$("notify").classList.toggle("alt",on);
+ $("sent").innerHTML=on?'<div class="ok-box"><b>Driver notified</b><div class="sub">University Shuttle 2 knows you’re waiting at '+$("stop").value+'. 3 students are waiting at this stop.</div></div>':""};
+var N=["Best in the heat: about 3 min longer, but you stay in the shade and indoors.","Fastest, but fully exposed to the sun for the whole walk."];
+function route(i){document.querySelectorAll(".route").forEach(function(r){r.classList.toggle("on",+r.dataset.r===i)});$("routeNote").textContent=N[i]}
+document.querySelectorAll(".route").forEach(function(r){r.onclick=function(){route(+r.dataset.r)}});
+route(0);show("home");
+</script>
+</body>
+</html>
